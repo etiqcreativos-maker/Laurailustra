@@ -738,7 +738,7 @@ const filters = { estado: 'todos', pago: '', canal: '', mes: '', q: '', sort: 'p
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => n == null ? '—' : '$' + n.toLocaleString('es-CO');
-// Ojito: «ver» es para lo que se muestra en pantalla; «money» se usa siempre en el mensaje a la clienta y al editar.
+// Ojito: solo tapa las tarjetas «Total vendido» y «Pendiente por pagar» (con «ver»). Todo lo demás usa «money».
 let valoresOcultos = false;
 try { valoresOcultos = localStorage.getItem('ocultar_valores') === '1'; } catch (e) {}
 const ver = n => valoresOcultos && n != null ? '$ ••••' : money(n);
@@ -817,9 +817,9 @@ function render() {
       <div><div class="who">${esc(o.cliente) || '<em>Sin nombre</em>'}</div>${o.fecha ? `<span class="date">${fmtDate(o.fecha)}</span>` : ''}</div>
       <div class="canal"><span class="chip">${CANAL[o.canal]}</span></div>
       <div class="what">${esc(o.pedido) || '—'}</div>
-      <div class="money num" data-l="Monto">${ver(o.monto)}</div>
-      <div class="money num" data-l="Abono">${ver(o.abono)}</div>
-      <div class="money num rest${owed(o) > 0 ? ' due' : ''}" data-l="Restante">${ver(owed(o))}</div>
+      <div class="money num" data-l="Monto">${money(o.monto)}</div>
+      <div class="money num" data-l="Abono">${money(o.abono)}</div>
+      <div class="money num rest${owed(o) > 0 ? ' due' : ''}" data-l="Restante">${money(owed(o))}</div>
       <div>${o.pago ? `<span class="badge ${o.pago}">${PAGO[o.pago]}</span>` : '<span class="badge none">—</span>'}</div>
       <div class="actions">
         <button class="icon-btn" data-act="edit" aria-label="Editar ${esc(o.cliente)}" title="Editar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
@@ -969,8 +969,8 @@ function cardHTML(o) {
     <div class="k-what">${esc(o.pedido) || '—'}</div>
     <div class="k-meta">
       ${o.pago ? `<span class="badge ${o.pago}">${PAGO[o.pago]}</span>` : ''}
-      <span class="k-money">${ver(o.monto)}</span>
-      ${d > 0 ? `<span class="k-due">Falta ${ver(d)}</span>` : ''}
+      <span class="k-money">${money(o.monto)}</span>
+      ${d > 0 ? `<span class="k-due">Falta ${money(d)}</span>` : ''}
       <span class="k-actions">
         <button class="icon-btn" data-act="prev" aria-label="Mover a ${i > 0 ? STAGES[i - 1].name : ''}" title="${i > 0 ? 'Mover a ' + STAGES[i - 1].name : ''}" ${i === 0 ? 'disabled' : ''}>←</button>
         <button class="icon-btn" data-act="next" aria-label="Mover a ${i < STAGES.length - 1 ? STAGES[i + 1].name : ''}" title="${i < STAGES.length - 1 ? 'Mover a ' + STAGES[i + 1].name : ''}" ${i === STAGES.length - 1 ? 'disabled' : ''}>→</button>
@@ -1203,7 +1203,7 @@ function updateDraftBadge() {
 function draftHTML(d) {
   return `<article class="dcard" data-id="${d.id}">
     <div class="d-who">${esc(d.cliente) || '<em>Sin nombre</em>'}<span class="chip">${CANAL[d.canal] || 'Instagram'}</span></div>
-    <div class="d-line"><span class="d-what">${esc(d.pedido) || '—'}</span><span class="d-val">${ver(d.monto)}</span></div>
+    <div class="d-line"><span class="d-what">${esc(d.pedido) || '—'}</span><span class="d-val">${money(d.monto)}</span></div>
     <div class="d-acts">
       <button class="btn soft" data-act="d-ok" type="button">Confirmar</button>
       <button class="icon-btn danger" data-act="d-drop" type="button" aria-label="Descartar ${esc(d.cliente)}" title="Descartar">${TRASH}</button>
@@ -1412,7 +1412,7 @@ $('ig-list').addEventListener('click', async e => {
     if (chat) {
       chat.enCola = true;
       const l = r && r.lectura;
-      if (l) chat.nota = l.monto != null ? `Leído: valor ${ver(l.monto)}. Falta escribir el pedido.` : 'Sin valor en el chat: ponlo tú. Falta escribir el pedido.';
+      if (l) chat.nota = l.monto != null ? `Leído: valor ${money(l.monto)}. Falta escribir el pedido.` : 'Sin valor en el chat: ponlo tú. Falta escribir el pedido.';
     }
     renderChats();
     await refreshDrafts();
