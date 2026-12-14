@@ -116,7 +116,7 @@
   .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
   .seg button:hover { color: var(--text); }
   .seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(40, 30, 80, .08); }
-  select {
+  select, .msel-btn {
     appearance: none; -webkit-appearance: none; cursor: pointer;
     padding: 8px 34px 8px 12px; border: 1px solid var(--lav-stroke); border-radius: 8px; background-color: var(--card); font-size: 14px;
     --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23655d7c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
@@ -308,10 +308,10 @@
   .bar > i { border-radius: 999px; background: #c7a6ed; }   /* morado claro */
 
   /* Filtros en píldora */
-  .search input, select { border: 1.5px solid var(--lav-stroke); border-radius: 999px; }
+  .search input, select, .msel-btn { border: 1.5px solid var(--lav-stroke); border-radius: 999px; }
   .search input { padding-left: 40px; }
   .search svg { left: 15px; }
-  select { padding: 9px 38px 9px 18px; background-position: right 16px center; }
+  select, .msel-btn { padding: 9px 38px 9px 18px; background-position: right 16px center; font-family: inherit; color: var(--text); }
   .seg { border-radius: 999px; padding: 4px; background: var(--lav-wash); }
   .seg button { border-radius: 999px; padding: 6px 16px; }
   .seg button[aria-pressed="true"] { background: var(--card); }
@@ -337,8 +337,8 @@
   button.stat.confirm { font: inherit; text-align: left; width: 100%; cursor: pointer; background: color-mix(in srgb, var(--brand-yellow) 55%, #fff); }
   button.stat.confirm:hover { background: color-mix(in srgb, var(--brand-yellow) 70%, #fff); }
   button.stat.confirm .label { color: #5a4300; }
-  @media (min-width: 1001px) { .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } .stat { padding: 18px 20px; } .stat .value { font-size: clamp(22px, 2.3vw, 32px); white-space: nowrap; } }
-  @media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat.confirm { grid-column: 1 / -1; } }
+  @media (min-width: 1001px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .stat { padding: 18px 20px; } .stat .value { font-size: clamp(22px, 2.3vw, 32px); white-space: nowrap; } }
+  @media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (prefers-color-scheme: dark) { button.stat.confirm { background: #4b4224; } button.stat.confirm:hover { background: #594d2a; } button.stat.confirm .label { color: #f1dfa0; } }
   .d-msg { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-hacer) 14%, var(--bg)); font-size: 14px; }
   .d-msg[hidden] { display: none; }
@@ -442,15 +442,47 @@
   .eye-btn:hover { background: rgba(255, 255, 255, .55); }
   @media (prefers-color-scheme: dark) { .eye-btn { color: #cdc1ee; } .eye-btn:hover { background: rgba(255, 255, 255, .12); } }
 
+  /* Ventas totales */
+  .v-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .v-head .hint-bar { margin: 0; }
+  #v-ver { display: inline-flex; align-items: center; gap: 8px; }
+  #v-years { margin-bottom: 12px; }
+  #v-years[hidden] { display: none; }
+  .v-table { background: var(--card); border-radius: 22px; box-shadow: var(--shadow-card); overflow: hidden; }
+  .v-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 13px 20px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 14.5px; color: var(--text); text-align: left; font-variant-numeric: tabular-nums; }
+  .v-row > :not(:first-child) { text-align: right; }
+  button.v-row { cursor: pointer; }
+  button.v-row:hover { background: var(--lav-wash); }
+  .v-row.vacio { color: var(--muted); }
+  .v-row.actual > :first-child { font-weight: 700; }
+  .v-row.v-th { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .v-row.v-sum { font-weight: 700; border-bottom: 0; background: var(--lav-wash); }
+  @media (max-width: 860px) { .v-row { padding: 12px 14px; font-size: 13.5px; gap: 6px; } .v-row.v-th { font-size: 9.5px; letter-spacing: .06em; } }
+
+  /* Desplegable de meses con casillas */
+  .msel { position: relative; }
+  .msel-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 25; min-width: 230px; max-width: calc(100vw - 32px); max-height: 300px; overflow: auto; background: var(--card); border: 1px solid var(--lav-stroke); border-radius: 16px; box-shadow: 0 16px 36px rgba(42, 42, 42, .16); padding: 8px; }
+  .msel-pop[hidden] { display: none; }
+  .msel-pop label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .msel-pop label:hover { background: var(--lav-wash); }
+  .msel-pop input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+  .msel-pop .linkbtn { display: block; padding: 6px 10px 8px; }
+  .v-total { background: var(--brand-purple); border-radius: 22px; padding: 20px 24px; box-shadow: var(--shadow-card); margin-bottom: 14px; color: #4f4266; }
+  .v-total .v-big { font-size: 40px; font-weight: 700; color: #2a2a2a; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .v-total .v-sub { font-size: 13.5px; margin-top: 4px; }
+  @media (prefers-color-scheme: dark) { .v-total { background: #3a3158; color: #cdc1ee; } .v-total .v-big { color: #ececec; } }
+  .v-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .v-tools #v-years { margin: 0; }
+
   /* Menú compacto en el celular: fila 1 = logo y «Salir»; fila 2 = secciones y «Agregar pedido» */
   @media (max-width: 860px) {
     .nav-in { gap: 8px 12px; }
     .top-actions { display: contents; }
     .logo { order: 1; }
-    #btn-logout { order: 2; margin-left: auto; padding: 8px 16px; font-size: 13px; }
+    #btn-new { order: 2; margin-left: auto; padding: 8px 14px; font-size: 13px; }
+    #btn-logout { order: 2; margin-left: 0; padding: 8px 14px; font-size: 13px; }
     .nav-in::before { content: ""; order: 3; flex-basis: 100%; height: 0; }
-    .tabs { order: 4; margin-right: 0; gap: 18px; }
-    #btn-new { order: 5; margin-left: auto; padding: 9px 16px; font-size: 13px; }
+    .tabs { order: 4; margin-right: 0; gap: 20px; flex-basis: 100%; }
   }
 
 </style>
@@ -464,6 +496,7 @@
       <nav class="tabs" aria-label="Secciones">
         <a href="#pedidos" class="tab" data-view="pedidos">Pedidos</a>
         <a href="#tablero" class="tab" data-view="tablero">Tablero</a>
+        <a href="#ventas" class="tab" data-view="ventas">Ventas totales</a>
       </nav>
       <button class="btn soft" id="btn-new">+ Agregar pedido</button>
       <button class="btn ghost" id="btn-logout" title="Cerrar sesión">Salir</button>
@@ -502,7 +535,6 @@
   <section class="stats" aria-label="Resumen">
     <div class="stat"><div class="label">Pendientes de entregar</div><div class="value" id="s-pend">0</div></div>
     <div class="stat"><div class="label">Listos</div><div class="value" id="s-done">0</div></div>
-    <div class="stat money-card"><div class="label">Total vendido</div><div class="value" id="s-sold">$0</div><button class="eye-btn" type="button"></button></div>
     <div class="stat money-card"><div class="label">Pendiente por pagar</div><div class="value" id="s-due">$0</div><button class="eye-btn" type="button"></button></div>
     <button type="button" class="stat confirm" id="s-conf-card" title="Ver los pedidos por confirmar"><div class="label">Pendientes por confirmar</div><div class="value" id="s-conf">0</div></button>
     <div class="progress">
@@ -541,7 +573,7 @@
       <option value="meli">Mercado Libre</option>
       <option value="otro">Otro</option>
     </select>
-    <select id="f-mes" aria-label="Mes"><option value="">Mes: todos</option></select>
+    <div class="msel" id="f-mes"></div>
     <select id="f-sort" aria-label="Ordenar">
       <option value="pendientes">Pendientes primero</option>
       <option value="recientes">Más recientes primero</option>
@@ -553,6 +585,22 @@
   <p class="count" id="count" aria-live="polite"></p>
 
   <div class="list" id="list" role="list"></div>
+  </div>
+
+  <div id="view-ventas" hidden>
+    <div class="v-head">
+      <div>
+        <h2 class="sec-title">Ventas totales</h2>
+        <p class="hint-bar">«Vendido» suma los pedidos con pago total. Marca los meses que quieras sumar.</p>
+      </div>
+      <button class="btn" id="v-ver" type="button"></button>
+    </div>
+    <div class="v-tools">
+      <div class="msel" id="v-meses"></div>
+      <div class="seg" id="v-years" aria-label="Año"></div>
+    </div>
+    <div class="v-total" id="v-total"></div>
+    <div class="v-table" id="v-table"></div>
   </div>
 
   <div id="view-tablero" hidden>
@@ -734,11 +782,11 @@ const normalize = list => list.map(o => {
   return { ...o, pago, abono, fecha: o.fecha || '' };
 });
 
-const filters = { estado: 'todos', pago: '', canal: '', mes: '', q: '', sort: 'pendientes' };
+const filters = { estado: 'todos', pago: '', canal: '', meses: [], q: '', sort: 'pendientes' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => n == null ? '—' : '$' + n.toLocaleString('es-CO');
-// Ojito: solo tapa las tarjetas «Total vendido» y «Pendiente por pagar» (con «ver»). Todo lo demás usa «money».
+// Ojito: solo tapa la tarjeta «Pendiente por pagar» (con «ver»). Todo lo demás usa «money».
 let valoresOcultos = false;
 try { valoresOcultos = localStorage.getItem('ocultar_valores') === '1'; } catch (e) {}
 const ver = n => valoresOcultos && n != null ? '$ ••••' : money(n);
@@ -751,11 +799,8 @@ const owed = o => Math.max(0, (o.monto || 0) - (o.abono || 0)); // restante por 
 
 function refreshMonths() {
   const keys = [...new Set(orders.map(monthKey))].sort((a, b) => a === 'sin' ? 1 : b === 'sin' ? -1 : b.localeCompare(a));
-  const html = '<option value="">Mes: todos</option>' + keys.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
-  const sel = $('f-mes');
-  if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
-  if (filters.mes && !keys.includes(filters.mes)) filters.mes = '';
-  sel.value = filters.mes;
+  filters.meses = filters.meses.filter(k => keys.includes(k));
+  pintarMesesLista(keys.map(k => [k, monthLabel(k)]), filters.meses);
 }
 
 /* ---------- Render ---------- */
@@ -766,7 +811,7 @@ function visible() {
     if (filters.estado === 'listos' && !o.listo) return false;
     if (filters.pago && o.pago !== filters.pago) return false;
     if (filters.canal && o.canal !== filters.canal) return false;
-    if (filters.mes && monthKey(o) !== filters.mes) return false;
+    if (filters.meses.length && !filters.meses.includes(monthKey(o))) return false;
     if (q && !norm(o.cliente + ' ' + o.pedido).includes(q)) return false;
     return true;
   });
@@ -785,18 +830,16 @@ function render() {
   refreshMonths();
   renderHero();
   renderBoard();
+  renderVentas();
   // El resumen sigue el filtro de mes; el resto de filtros solo afecta a la lista.
-  const scope = filters.mes ? orders.filter(o => monthKey(o) === filters.mes) : orders;
+  const scope = filters.meses.length ? orders.filter(o => filters.meses.includes(monthKey(o))) : orders;
   const total = scope.length;
   const done = scope.filter(o => o.listo).length;
-  const paidOrders = scope.filter(o => o.pago === 'total');
-  const sold = paidOrders.reduce((s, o) => s + (o.monto || 0), 0);
   const dueSin = scope.filter(o => o.pago === 'sin_abono').reduce((s, o) => s + owed(o), 0);
   const dueParc = scope.filter(o => o.pago === 'parcial').reduce((s, o) => s + owed(o), 0);
-  const where = filters.mes ? ` · ${monthLabel(filters.mes)}` : '';
+  const where = !filters.meses.length ? '' : filters.meses.length === 1 ? ` · ${monthLabel(filters.meses[0])}` : ` · ${filters.meses.length} meses`;
   $('s-pend').textContent = total - done;
   $('s-done').textContent = done;
-  $('s-sold').textContent = ver(sold);
   $('s-due').textContent = ver(scope.reduce((s, o) => s + owed(o), 0));
   const pct = total ? Math.round(done / total * 100) : 0;
   $('p-text').textContent = `${done} de ${total} completados${where}`;
@@ -850,7 +893,6 @@ $('f-q').addEventListener('input', e => { filters.q = e.target.value; render(); 
 $('f-pago').addEventListener('change', e => { filters.pago = e.target.value; render(); });
 $('f-canal').addEventListener('change', e => { filters.canal = e.target.value; render(); });
 $('f-sort').addEventListener('change', e => { filters.sort = e.target.value; render(); });
-$('f-mes').addEventListener('change', e => { filters.mes = e.target.value; render(); });
 $('f-estado').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   filters.estado = b.dataset.v;
@@ -858,8 +900,8 @@ $('f-estado').addEventListener('click', e => {
   render();
 });
 function clearFilters() {
-  Object.assign(filters, { estado: 'todos', pago: '', canal: '', mes: '', q: '' });
-  $('f-q').value = ''; $('f-pago').value = ''; $('f-canal').value = ''; $('f-mes').value = '';
+  Object.assign(filters, { estado: 'todos', pago: '', canal: '', meses: [], q: '' });
+  $('f-q').value = ''; $('f-pago').value = ''; $('f-canal').value = '';
   [...$('f-estado').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'todos'));
   render();
 }
@@ -927,9 +969,85 @@ $('toast-undo').addEventListener('click', () => {
   lastDeleted = null; $('toast').hidden = true; save(); render();
 });
 
+/* ---------- Desplegable de meses con casillas ---------- */
+function selectorMeses(el, alCambiar) {
+  el.innerHTML = '<button type="button" class="msel-btn" aria-haspopup="true" aria-expanded="false"></button><div class="msel-pop" hidden></div>';
+  const btn = el.firstChild, pop = el.lastChild;
+  const abrir = si => {
+    pop.hidden = !si; btn.setAttribute('aria-expanded', String(si));
+    if (si) { pop.style.left = '0'; pop.style.right = 'auto'; if (pop.getBoundingClientRect().right > innerWidth - 8) { pop.style.left = 'auto'; pop.style.right = '0'; } }
+  };
+  btn.addEventListener('click', () => abrir(pop.hidden));
+  document.addEventListener('click', e => { if (!pop.hidden && !e.composedPath().includes(el)) abrir(false); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { abrir(false); btn.focus(); } });
+  pop.addEventListener('change', () => alCambiar([...pop.querySelectorAll('input:checked')].map(i => i.value)));
+  pop.addEventListener('click', e => { if (e.target.dataset.act === 'todos') alCambiar([]); });
+  let firma = '';
+  return (opciones, marcados) => { // opciones: [[valor, nombre]]
+    btn.textContent = !marcados.length ? 'Mes: todos' : marcados.length === 1 ? (opciones.find(o => o[0] === marcados[0]) || [0, '1 mes'])[1] : `${marcados.length} meses`;
+    const nueva = opciones.map(o => o.join()).join('|');
+    if (nueva !== firma) {
+      firma = nueva;
+      pop.innerHTML = '<button type="button" class="linkbtn" data-act="todos">Ver todos los meses</button>' +
+        opciones.map(([v, n]) => `<label><input type="checkbox" value="${v}">${n}</label>`).join('');
+    }
+    pop.querySelectorAll('input').forEach(i => { i.checked = marcados.includes(i.value); });
+  };
+}
+const pintarMesesLista = selectorMeses($('f-mes'), v => { filters.meses = v; render(); });
+
+/* ---------- Ventas por mes (aparte del inicio; los valores empiezan ocultos) ---------- */
+let ventasVisibles = false, ventasAno = null, ventasMeses = [];
+const nombreMes = mm => MESES[Number(mm) - 1].replace(/^./, c => c.toUpperCase());
+const OPC_MESES = MESES.map((m, i) => String(i + 1).padStart(2, '0'));
+const pintarMesesVentas = selectorMeses($('v-meses'), v => { ventasMeses = v; renderVentas(); });
+function renderVentas() {
+  const dinero = n => ventasVisibles ? money(n) : '$ ••••';
+  const hoy = todayStr(), anoHoy = hoy.slice(0, 4);
+  // Se muestra desde el primer mes con datos hasta el mes actual (o el último con datos, si es posterior).
+  const claves = orders.filter(o => o.fecha).map(o => o.fecha.slice(0, 7)).sort();
+  const desde = claves[0] || hoy.slice(0, 7);
+  const hasta = [claves[claves.length - 1] || desde, hoy.slice(0, 7)].sort()[1];
+  const anos = [];
+  for (let a = Number(hasta.slice(0, 4)); a >= Number(desde.slice(0, 4)); a--) anos.push(String(a));
+  if (!anos.includes(ventasAno)) ventasAno = anos.includes(anoHoy) ? anoHoy : anos[0];
+  const disponibles = OPC_MESES.filter(mm => `${ventasAno}-${mm}` >= desde && `${ventasAno}-${mm}` <= hasta);
+  ventasMeses = ventasMeses.filter(mm => disponibles.includes(mm));
+  $('v-years').innerHTML = anos.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === ventasAno}">${a}</button>`).join('');
+  $('v-ver').innerHTML = (ventasVisibles ? OJO_ABIERTO + 'Ocultar valores' : OJO_CERRADO + 'Mostrar valores');
+  pintarMesesVentas(disponibles.map(mm => [mm, nombreMes(mm)]), ventasMeses);
+  const suma = lista => ({
+    n: lista.length,
+    vendido: lista.filter(o => o.pago === 'total').reduce((s, o) => s + (o.monto || 0), 0),
+    debe: lista.reduce((s, o) => s + owed(o), 0),
+  });
+  const elegidos = disponibles.filter(mm => !ventasMeses.length || ventasMeses.includes(mm));
+  const total = suma(orders.filter(o => o.fecha && o.fecha.startsWith(ventasAno) && elegidos.includes(o.fecha.slice(5, 7))));
+  const cuales = !ventasMeses.length ? `Todo ${ventasAno}` : `${elegidos.map(nombreMes).join(', ')} ${ventasAno}`;
+  $('v-total').innerHTML = `<div>Total vendido</div><div class="v-big" id="v-big">${dinero(total.vendido)}</div>
+    <div class="v-sub">${cuales} · ${total.n} ${total.n === 1 ? 'pedido' : 'pedidos'} · por pagar ${dinero(total.debe)}</div>`;
+  const fila = (nombre, key, r, extra = '') => r.n
+    ? `<button type="button" class="v-row${extra}" data-mes="${key}"><span>${nombre}</span><span>${r.n}</span><span>${dinero(r.vendido)}</span><span>${dinero(r.debe)}</span></button>`
+    : `<div class="v-row vacio${extra}"><span>${nombre}</span><span>—</span><span>—</span><span>—</span></div>`;
+  const filas = elegidos.map(mm => {
+    const key = `${ventasAno}-${mm}`;
+    return fila(nombreMes(mm), key, suma(orders.filter(o => monthKey(o) === key)), hoy.startsWith(key) ? ' actual' : '');
+  }).join('');
+  const sinFecha = orders.filter(o => !o.fecha);
+  $('v-table').innerHTML = '<div class="v-row v-th"><span>Mes</span><span>Pedidos</span><span>Vendido</span><span>Por pagar</span></div>' +
+    filas + (sinFecha.length && !ventasMeses.length ? fila('Sin fecha', 'sin', suma(sinFecha)) : '');
+}
+$('v-ver').addEventListener('click', () => { ventasVisibles = !ventasVisibles; renderVentas(); });
+$('v-years').addEventListener('click', e => { const b = e.target.closest('[data-ano]'); if (b) { ventasAno = b.dataset.ano; renderVentas(); } });
+$('v-table').addEventListener('click', e => { // tocar un mes muestra sus pedidos en la lista
+  const b = e.target.closest('[data-mes]'); if (!b) return;
+  filters.meses = [b.dataset.mes]; showView('pedidos'); render();
+  $('count').scrollIntoView({ block: 'center' });
+});
+
 /* ---------- Secciones: Pedidos / Tablero ---------- */
 // Se cambia con un clic (sin depender de la dirección de la página, que algunas vistas previas bloquean).
-const VIEWS = ['pedidos', 'tablero'];
+const VIEWS = ['pedidos', 'tablero', 'ventas'];
 const viewFromHash = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'pedidos';
 let currentView = viewFromHash();
 function showView(v = currentView) {
@@ -938,6 +1056,8 @@ function showView(v = currentView) {
   $('hero').hidden = v !== 'pedidos';
   $('wrap').classList.toggle('has-hero', v === 'pedidos');
   $('view-tablero').hidden = v !== 'tablero';
+  $('view-ventas').hidden = v !== 'ventas';
+  if (v === 'ventas') { ventasVisibles = false; renderVentas(); } // cada vez que se entra, empiezan ocultos
   document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
